@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotlight 10 - Unit 7a: A Square-Eyed Generation?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@4.5.0/index.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        
+        * { font-family: 'Nunito', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+        
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: #4a4a6a;
+            background: rgba(255,255,255,0.5);
+        }
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f72585, #b5179e, #7209b7);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-btn:hover::after, .nav-btn.active::after {
+            width: 80%;
+        }
+        .nav-btn.active {
+            background: rgba(247, 37, 133, 0.2);
+            color: #7209b7;
+            font-weight: 800;
+        }
+        
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.5s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .game-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .correct-answer { background: rgba(76, 175, 80, 0.25) !important; border-color: #4CAF50 !important; }
+        .wrong-answer { background: rgba(244, 67, 54, 0.2) !important; border-color: #f44336 !important; }
+        
+        .quiz-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .quiz-option:hover {
+            background: rgba(100, 100, 180, 0.15);
+            transform: translateX(10px);
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #f72585, #b5179e, #7209b7, #560bad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .text-gradient-warm {
+            background: linear-gradient(135deg, #ff6b6b, #ffa500, #ffdd57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .fill-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-bottom: 3px solid rgba(100, 100, 180, 0.3);
+            color: #4a4a6a;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 10px 6px;
+            min-width: 180px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+        }
+        .fill-input:focus {
+            outline: none;
+            border-bottom-color: #f72585;
+            box-shadow: 0 4px 10px rgba(247, 37, 133, 0.15);
+        }
+        .fill-input.correct { border-bottom-color: #4CAF50; }
+        .fill-input.wrong { border-bottom-color: #f44336; }
+        
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: confetti-fall 3s ease-out forwards;
+            z-index: 9999;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .text-box {
+            background: linear-gradient(135deg, rgba(247,37,133,0.1), rgba(114,9,183,0.1));
+            border-left: 5px solid;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 16px 0;
+        }
+        
+        .scroll-container {
+            max-height: 60vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #7209b7 transparent;
+        }
+        .scroll-container::-webkit-scrollbar { width: 8px; }
+        .scroll-container::-webkit-scrollbar-track { background: transparent; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #7209b7; border-radius: 4px; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .highlight-word {
+            color: #f72585;
+            font-weight: 800;
+            text-decoration: underline;
+            text-decoration-color: rgba(247,37,133,0.3);
+            text-underline-offset: 4px;
+            font-size: 1.4rem;
+            cursor: help;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .highlight-word:hover {
+            color: #b5179e;
+            text-decoration-color: #b5179e;
+            background: rgba(247, 37, 133, 0.1);
+            border-radius: 6px;
+            padding: 2px 6px;
+        }
+        .highlight-word::after {
+            content: attr(data-ru);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: linear-gradient(135deg, #7209b7, #560bad);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(114, 9, 183, 0.4);
+            z-index: 100;
+        }
+        .highlight-word::before {
+            content: '';
+            position: absolute;
+            bottom: 105%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #7209b7;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        .highlight-word:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .highlight-word:hover::before {
+            opacity: 1;
+        }
+
+        textarea {
+            background: rgba(255, 255, 255, 0.9) !important;
+            color: #4a4a6a !important;
+            border: 1px solid rgba(100, 100, 180, 0.15);
+            font-size: 1.2rem;
+        }
+        textarea::placeholder {
+            color: #9a9ab0 !important;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #7209b7;
+            width: 1.3rem;
+            height: 1.3rem;
+        }
+
+        .floating-icon {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .lesson-image {
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border: 4px solid rgba(255,255,255,0.8);
+        }
+
+        .vocab-image {
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 3px solid rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body class="text-gray-700">
+    <!-- Floating decoration icons -->
+    <div class="floating-icon" style="top:10%; left:5%; animation-delay:0s;">📺</div>
+    <div class="floating-icon" style="top:20%; right:8%; animation-delay:1s;">🎮</div>
+    <div class="floating-icon" style="top:40%; left:3%; animation-delay:2s;">🎬</div>
+    <div class="floating-icon" style="top:60%; right:5%; animation-delay:3s;">🎭</div>
+    <div class="floating-icon" style="top:80%; left:7%; animation-delay:4s;">🎵</div>
+    <div class="floating-icon" style="top:70%; right:10%; animation-delay:0.5s;">📚</div>
+    <div class="floating-icon" style="top:30%; left:12%; animation-delay:1.5s;">🎤</div>
+    <div class="floating-icon" style="top:50%; right:3%; animation-delay:2.5s;">💃</div>
+
+    <!-- Background decoration circles -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-10 left-10 w-80 h-80 bg-pink-400 rounded-full opacity-20 blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-400 rounded-full opacity-20 blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/3 left-1/3 w-64 h-64 bg-blue-400 rounded-full opacity-15 blur-3xl animate-pulse" style="animation-delay: 4s;"></div>
+        <div class="absolute top-2/3 right-1/4 w-72 h-72 bg-yellow-400 rounded-full opacity-15 blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 min-h-screen pb-20">
+        <!-- Header -->
+        <header class="text-center pt-8 pb-6 px-4">
+            <div class="inline-block">
+                <span class="text-8xl font-black text-gradient">7a</span>
+            </div>
+            <h1 class="text-6xl md:text-7xl font-black text-gradient-warm mt-2 mb-4">
+                A Square-Eyed Generation?
+            </h1>
+            <p class="text-2xl text-white font-semibold drop-shadow-lg">Spotlight 10 • Reading Skills • Entertainment</p>
+            <div class="mt-4 inline-flex items-center gap-3 flex-wrap justify-center">
+                <span class="badge bg-white/30 text-white text-lg">📖 Reading</span>
+                <span class="badge bg-white/30 text-white text-lg">🎤 Speaking</span>
+                <span class="badge bg-white/30 text-white text-lg">📝 Vocabulary</span>
+                <span class="badge bg-white/30 text-white text-lg">🎮 Games</span>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-50 glass-card mx-4 mb-6 p-3">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button class="nav-btn active px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('intro')">🏠 Home</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('fulltexts')">📄 Full Texts</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('reading')">📖 Reading</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('vocabulary')">📝 Vocabulary</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('speaking')">🎤 Speaking</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('ex7')">✏️ Exercise 7</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('games')">🎮 7 Games</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('vpr')">📋 VPR Tasks</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('extra')">⭐ Extra</button>
+                <button class="nav-btn px-5 py-3 rounded-xl font-bold text-xl" onclick="showSection('homework')">🏠 Homework</button>
+            </div>
+        </nav>
+
+        <!-- INTRO SECTION -->
+        <div id="intro" class="section active px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8 text-center">
+                <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/1b89be4fc-2b50-4afb-a788-76f3ced49733.png" alt="Square-eyed teen" class="lesson-image w-full max-w-3xl mx-auto mb-8">
+                
+                <h2 class="text-5xl font-black text-gradient mb-6">What does "Square-Eyed Generation" mean?</h2>
+                <div class="text-left max-w-4xl mx-auto text-xl space-y-6">
+                    <div class="glass-card-light p-8">
+                        <h3 class="text-3xl font-bold text-pink-500 mb-4">🤔 "Square-eyed" explained</h3>
+                        <p class="text-2xl leading-relaxed text-gray-700">
+                            <strong>"Square-eyed"</strong> is a humorous expression! Imagine: if you stare at a square screen (TV, computer, phone) for too long, your eyes will "become square." 😄
+                        </p>
+                        <p class="text-2xl leading-relaxed mt-4 text-gray-700">
+                            <strong>"Square-eyed generation"</strong> = the generation that spends too much time in front of screens (TV, phones, computers).
+                        </p>
+                        <div class="mt-6 p-6 bg-purple-500/10 rounded-xl border border-purple-500/20">
+                            <p class="text-2xl text-gray-700">📌 <strong>Example:</strong> <em>"Turn off the TV or you'll go square-eyed!"</em> — (something parents say 😅)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card-light p-8">
+                        <h3 class="text-3xl font-bold text-blue-500 mb-6">📊 Facts about teenagers in the UK:</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                            <div class="bg-gradient-to-br from-blue-500/15 to-blue-600/15 p-8 rounded-xl text-center border border-blue-500/25">
+                                <div class="text-6xl font-black text-blue-500">2-3</div>
+                                <p class="text-xl mt-4 text-gray-700 font-bold">hours of TV per day</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-500/15 to-green-600/15 p-8 rounded-xl text-center border border-green-500/25">
+                                <div class="text-6xl font-black text-green-500">75%</div>
+                                <p class="text-xl mt-4 text-gray-700 font-bold">of 5 to 16-year-olds play video games every day</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-orange-500/15 to-orange-600/15 p-8 rounded-xl text-center border border-orange-500/25">
+                                <div class="text-6xl font-black text-orange-500">5 out of 6</div>
+                                <p class="text-xl mt-4 text-gray-700 font-bold">teens have their own TV</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card-light p-8">
+                        <h3 class="text-3xl font-bold text-green-500 mb-6">🎉 Forms of entertainment teens enjoy:</h3>
+                        <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/10f1cc524-1d71-42ca-a4fb-bc5e7f4fc615.png" alt="Entertainment forms" class="vocab-image w-full max-w-4xl mx-auto mb-8">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-6">
+                            <div class="bg-gradient-to-br from-red-500/15 to-red-600/15 p-6 rounded-xl text-center border border-red-500/25">
+                                <div class="text-5xl mb-3">📺</div>
+                                <p class="text-xl font-bold text-gray-700">TV</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-500/15 to-blue-600/15 p-6 rounded-xl text-center border border-blue-500/25">
+                                <div class="text-5xl mb-3">🎮</div>
+                                <p class="text-xl font-bold text-gray-700">Video Games</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-500/15 to-purple-600/15 p-6 rounded-xl text-center border border-purple-500/25">
+                                <div class="text-5xl mb-3">🎬</div>
+                                <p class="text-xl font-bold text-gray-700">Cinema</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-500/15 to-green-600/15 p-6 rounded-xl text-center border border-green-500/25">
+                                <div class="text-5xl mb-3">🎭</div>
+                                <p class="text-xl font-bold text-gray-700">Theatre</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-yellow-500/15 to-yellow-600/15 p-6 rounded-xl text-center border border-yellow-500/25">
+                                <div class="text-5xl mb-3">📚</div>
+                                <p class="text-xl font-bold text-gray-700">Books</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-pink-500/15 to-pink-600/15 p-6 rounded-xl text-center border border-pink-500/25">
+                                <div class="text-5xl mb-3">🎵</div>
+                                <p class="text-xl font-bold text-gray-700">Music</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-indigo-500/15 to-indigo-600/15 p-6 rounded-xl text-center border border-indigo-500/25">
+                                <div class="text-5xl mb-3">🎤</div>
+                                <p class="text-xl font-bold text-gray-700">Karaoke</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-orange-500/15 to-orange-600/15 p-6 rounded-xl text-center border border-orange-500/25">
+                                <div class="text-5xl mb-3">💃</div>
+                                <p class="text-xl font-bold text-gray-700">Dancing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-4xl font-black text-center text-gradient mb-8">🔑 Key Vocabulary for this Lesson</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="bg-gradient-to-br from-pink-500/15 to-purple-500/15 p-6 rounded-xl text-center border border-pink-500/25">
+                        <div class="text-5xl mb-3">👁️‍🗨️</div>
+                        <p class="text-3xl font-bold text-gray-700">square-eyed</p>
+                        <p class="text-lg text-pink-500 mt-2">having tired eyes from screens</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-500/15 to-cyan-500/15 p-6 rounded-xl text-center border border-blue-500/25">
+                        <div class="text-5xl mb-3">🛋️🥔</div>
+                        <p class="text-3xl font-bold text-gray-700">couch potato</p>
+                        <p class="text-lg text-blue-500 mt-2">a lazy person who watches too much TV</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500/15 to-emerald-500/15 p-6 rounded-xl text-center border border-green-500/25">
+                        <div class="text-5xl mb-3">😤</div>
+                        <p class="text-3xl font-bold text-gray-700">anti-social</p>
+                        <p class="text-lg text-green-500 mt-2">not wanting to be with other people</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-yellow-500/15 to-orange-500/15 p-6 rounded-xl text-center border border-yellow-500/25">
+                        <div class="text-5xl mb-3">🎵✨</div>
+                        <p class="text-3xl font-bold text-gray-700">catchy</p>
+                        <p class="text-lg text-yellow-500 mt-2">easy to remember (music/tune)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FULL TEXTS SECTION -->
+        <div id="fulltexts" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-4">📄 Full Texts from the Article</h2>
+                <p class="text-2xl text-purple-500 mb-4">Read all five teenagers' comments in full:</p>
+                <p class="text-lg text-gray-500 mb-8">💡 <strong>Наведите курсор на выделенное слово</strong> — появится перевод на русском!</p>
+
+                <div class="p-8 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl mb-8 border border-blue-500/20">
+                    <h3 class="text-3xl font-bold text-blue-500 mb-4">📰 Introduction</h3>
+                    <p class="text-xl leading-relaxed text-gray-700">
+                        In the UK, teenagers watch 2 to 3 hours of TV per day, video games are played by a third of 13-year-olds every day and 75% of 5 to 16-year-olds have their own TV. What about teenagers in <em>your</em> country? Are they turning into <span class="highlight-word" data-ru="антисоциальный">anti-social</span>, <span class="highlight-word" data-ru="с «квадратными глазами»">square-eyed</span> <span class="highlight-word" data-ru="диванные картофелины (домоседы)">couch potatoes</span>? What other forms of entertainment do they enjoy? Let's see what some teens from around the world had to say!
+                    </p>
+                </div>
+
+                <!-- Suzi - UK -->
+                <div class="text-box border-pink-500 mb-8">
+                    <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/1f70603af-3003-4841-af1a-bb46ce067bb7.png" alt="Dancing in UK" class="vocab-image w-full max-w-2xl mx-auto mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-5xl">🇬🇧</span>
+                        <h3 class="text-3xl font-bold text-pink-500">Suzi, 18, UK</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-gray-700">
+                        "I think it's totally <span class="highlight-word" data-ru="несправедливо">unfair</span> to label today's teenagers as 'the square-eyed generation'. Sure, I like to <span class="highlight-word" data-ru="расслабиться">unwind</span> on a Friday night with a good film, but one of my favourite things to do is go <span class="highlight-word" data-ru="танцевать">dancing</span> at the famous London club 'Ministry of Sound'. You just <span class="highlight-word" data-ru="лучше атмосферы не бывает">can't beat the atmosphere</span> when the music's <span class="highlight-word" data-ru="грохочущий (очень громкий)">blaring</span> and everybody's dancing!"
+                    </p>
+                </div>
+
+                <!-- Maria - Mexico -->
+                <div class="text-box border-green-500 mb-8">
+                    <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/1a842b800-f2ba-4f19-8fb5-411aa30ac618.png" alt="Family watching TV" class="vocab-image w-full max-w-2xl mx-auto mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-5xl">🇲🇽</span>
+                        <h3 class="text-3xl font-bold text-green-500">Maria, 15, Mexico</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-gray-700">
+                        "To be honest, a lot of Mexican teenagers do spend too much time watching TV. Teenage <span class="highlight-word" data-ru="мыльные оперы">soap operas</span> or '<span class="highlight-word" data-ru="теленовеллы">telenovelas</span>' have become really popular. The theme tunes in particular are usually really <span class="highlight-word" data-ru="цепляющий (запоминающийся)">catchy</span>! Members of the <span class="highlight-word" data-ru="актёрский состав">cast</span> from these soaps sometimes even go on to <span class="highlight-word" data-ru="записывать альбомы">record albums</span> and become music stars!"
+                    </p>
+                </div>
+
+                <!-- Yoko - Japan -->
+                <div class="text-box border-red-500 mb-8">
+                    <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/1f4feb8ce-8f37-4bac-a83d-9a748b2d92a9.png" alt="Karaoke in Japan" class="vocab-image w-full max-w-2xl mx-auto mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-5xl">🇯🇵</span>
+                        <h3 class="text-3xl font-bold text-red-500">Yoko, 17, Japan</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-gray-700">
+                        "I have my own TV in my room, but my favourite thing to do is to go out to '<span class="highlight-word" data-ru="караоке">karaoke</span>' with my friends. Most Japanese teenagers love karaoke. We <span class="highlight-word" data-ru="арендуем">rent</span> a special room where we can <span class="highlight-word" data-ru="подпевать">sing along</span> to all the latest music. It's such a <span class="highlight-word" data-ru="весело проведённое время">good laugh</span>!"
+                    </p>
+                </div>
+
+                <!-- Sanjit - India -->
+                <div class="text-box border-orange-500 mb-8">
+                    <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/122e02c03-90a0-42c7-a00e-eabf76087c00.png" alt="Bollywood" class="vocab-image w-full max-w-2xl mx-auto mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-5xl">🇮🇳</span>
+                        <h3 class="text-3xl font-bold text-orange-500">Sanjit, 16, India</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-gray-700">
+                        "Indian TV is ok, but I can <span class="highlight-word" data-ru="могу обойтись без этого / мне всё равно">take it or leave it</span>. I prefer to go to the <span class="highlight-word" data-ru="кинотеатр">cinema</span> to see '<span class="highlight-word" data-ru="Болливуд (индийская киноиндустрия)">Bollywood</span>' movies made by Indian directors. Bollywood movies are more like <span class="highlight-word" data-ru="мюзиклы">musicals</span> really, with lots of singing, dancing and quite <span class="highlight-word" data-ru="предсказуемые сюжеты">predictable storylines</span> about things like love and family relationships. The Indian film industry makes more than three times as many films as Hollywood, you know!"
+                    </p>
+                </div>
+
+                <!-- Anya - Russia -->
+                <div class="text-box border-purple-500 mb-8">
+                    <img src="https://image.qwenlm.ai/public_source/33d00f70-0ee1-497e-98c9-adb0dc307e8f/114dc160e-0c3d-4e9f-ad06-1302286bef59.png" alt="Shopping centre" class="vocab-image w-full max-w-2xl mx-auto mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-5xl">🇷</span>
+                        <h3 class="text-3xl font-bold text-purple-500">Anya, 18, Russia</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-gray-700">
+                        "I have to <span class="highlight-word" data-ru="признавать">admit</span> that I'm a bit of a <span class="highlight-word" data-ru="зависимый от видеоигр">video game addict</span>. The <span class="highlight-word" data-ru="графика">graphics</span> are <span class="highlight-word" data-ru="невероятная">incredible</span> these days! I also like going to <span class="highlight-word" data-ru="торговые центры">shopping centres</span> with my friends. I think it's the best place to see and be seen, not just a place to spend money, as many say."
+                    </p>
+                </div>
+
+                <div class="p-6 bg-white/50 rounded-xl border border-gray-200 shadow-sm">
+                    <p class="text-lg text-gray-500">* The film industry of India. The word comes from Bombay and Hollywood.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- READING SECTION -->
+        <div id="reading" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-8">📖 Reading Activities</h2>
+                
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-pink-500 mb-6">📝 Exercise 1: Pre-reading</h3>
+                    <div class="space-y-8">
+                        <div class="p-6 bg-blue-500/10 rounded-xl border border-blue-500/20">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">1a. Read the title of the article:</p>
+                            <h4 class="text-4xl font-black text-center text-gradient-warm py-6">"A Square-Eyed Generation?"</h4>
+                            <p class="text-xl text-gray-600 mt-4">What do you think <strong>"square-eyed generation"</strong> means? Do you think this describes today's teens? Read and check.</p>
+                            <textarea class="w-full mt-6 p-6 rounded-xl text-xl resize-none" rows="3" placeholder="Write your idea here..."></textarea>
+                        </div>
+                        
+                        <div class="p-6 bg-purple-500/10 rounded-xl border border-purple-500/20">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">1b. Read the first sentence in each paragraph. What is the text about?</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-left shadow-sm" onclick="checkAnswer(this, true)">
+                                    <p class="text-xl text-gray-700 font-bold">✅ How teenagers entertain themselves around the world</p>
+                                </button>
+                                <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-left shadow-sm" onclick="checkAnswer(this, false)">
+                                    <p class="text-xl text-gray-700 font-bold">❌ How teenagers study at school</p>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-blue-500 mb-6">📝 Exercise 2: Who said what?</h3>
+                    <p class="text-xl mb-6 text-gray-700">Read the teenagers' comments in the texts. Who:</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">1. Says they aren't mad about something?</p>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇬🇧 Suzi</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇲🇽 Maria</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇯🇵 Yoko</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">🇮🇳 Sanjit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇷🇺 Anya</button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">2. Uses a certain form of entertainment as a way to relax?</p>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇬🇧 Suzi</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">🇲🇽 Maria</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇯🇵 Yoko</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇮🇳 Sanjit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇷🇺 Anya</button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">3. Enjoys something that many other young people in the country enjoy too?</p>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇬🇧 Suzi</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇲🇽 Maria</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">🇯🇵 Yoko</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇮🇳 Sanjit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇷🇺 Anya</button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">4. Mentions actors becoming famous for something else?</p>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇬🇧 Suzi</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">🇲🇽 Maria</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇯🇵 Yoko</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇮🇳 Sanjit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇷 Anya</button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-semibold mb-4 text-gray-700">5. Can't stop doing something?</p>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇬🇧 Suzi</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇲🇽 Maria</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇯🇵 Yoko</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">🇮🇳 Sanjit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">🇷🇺 Anya</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-green-500 mb-6">📝 Exercise 3: Words & Phrases in Bold</h3>
+                    <p class="text-xl mb-6 text-gray-700">Explain the words/phrases in <strong>bold</strong>. Make sentences.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-pink-500/10 rounded-xl border border-pink-500/20">
+                            <p class="text-3xl font-bold text-pink-500">unfair</p>
+                            <p class="text-xl mt-3 text-gray-700">not fair, not just</p>
+                            <p class="text-lg text-gray-500 mt-3">"It's <span class="highlight-word" data-ru="несправедливо">unfair</span> to label teens as square-eyed!"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = not right, not just</p>
+                        </div>
+                        <div class="p-6 bg-blue-500/10 rounded-xl border border-blue-500/20">
+                            <p class="text-3xl font-bold text-blue-500">unwind</p>
+                            <p class="text-xl mt-3 text-gray-700">to relax after a busy day</p>
+                            <p class="text-lg text-gray-500 mt-3">"I like to <span class="highlight-word" data-ru="расслабиться">unwind</span> on a Friday night"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = relax after stress</p>
+                        </div>
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="text-3xl font-bold text-green-500">can't beat the atmosphere</p>
+                            <p class="text-xl mt-3 text-gray-700">nothing is better than this atmosphere</p>
+                            <p class="text-lg text-gray-500 mt-3">"You just <span class="highlight-word" data-ru="лучше атмосферы не бывает">can't beat the atmosphere</span>"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = nothing can be better</p>
+                        </div>
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                            <p class="text-3xl font-bold text-yellow-500">blaring</p>
+                            <p class="text-xl mt-3 text-gray-700">playing very loudly</p>
+                            <p class="text-lg text-gray-500 mt-3">"when the music's <span class="highlight-word" data-ru="грохочущий">blaring</span>"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = very loud sound</p>
+                        </div>
+                        <div class="p-6 bg-purple-500/10 rounded-xl border border-purple-500/20">
+                            <p class="text-3xl font-bold text-purple-500">catchy</p>
+                            <p class="text-xl mt-3 text-gray-700">easy to remember, stays in your head</p>
+                            <p class="text-lg text-gray-500 mt-3">"The theme tunes are usually really <span class="highlight-word" data-ru="цепляющий">catchy</span>!"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = a tune you can't forget</p>
+                        </div>
+                        <div class="p-6 bg-orange-500/10 rounded-xl border border-orange-500/20">
+                            <p class="text-3xl font-bold text-orange-500">rent</p>
+                            <p class="text-xl mt-3 text-gray-700">pay to use something temporarily</p>
+                            <p class="text-lg text-gray-500 mt-3">"We <span class="highlight-word" data-ru="арендуем">rent</span> a special room"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = pay for temporary use</p>
+                        </div>
+                        <div class="p-6 bg-red-500/10 rounded-xl border border-red-500/20">
+                            <p class="text-3xl font-bold text-red-500">cast</p>
+                            <p class="text-xl mt-3 text-gray-700">all the actors in a film/play</p>
+                            <p class="text-lg text-gray-500 mt-3">"Members of the <span class="highlight-word" data-ru="актёрский состав">cast</span> from these soaps..."</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = the group of actors</p>
+                        </div>
+                        <div class="p-6 bg-indigo-500/10 rounded-xl border border-indigo-500/20">
+                            <p class="text-3xl font-bold text-indigo-500">addict</p>
+                            <p class="text-xl mt-3 text-gray-700">a person who can't stop doing something</p>
+                            <p class="text-lg text-gray-500 mt-3">"I'm a bit of a video game <span class="highlight-word" data-ru="зависимый">addict</span>"</p>
+                            <p class="text-lg text-purple-500 mt-3">💡 = someone dependent on something</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 bg-indigo-500/10 rounded-xl mt-8 border border-indigo-500/20">
+                        <h4 class="text-2xl font-bold text-indigo-500 mb-4">3b. Think of an alternative title for the article. Give reasons.</h4>
+                        <textarea class="w-full p-6 rounded-xl text-xl resize-none" rows="2" placeholder="Your alternative title..."></textarea>
+                        <div class="mt-4 space-y-3">
+                            <p class="text-lg text-gray-500">Some ideas:</p>
+                            <p class="text-xl text-gray-700">🎯 "Screen Time: How Teens Really Relax"</p>
+                            <p class="text-xl text-gray-700">🎯 "Beyond the Couch: Teen Entertainment Worldwide"</p>
+                            <p class="text-xl text-gray-700">🎯 "Not Just TV: How Young People Have Fun"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOCABULARY SECTION -->
+        <div id="vocabulary" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-8">📝 Vocabulary: Entertainment</h2>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-green-500 mb-6">📝 Exercise 6a: Forms of Entertainment</h3>
+                    <p class="text-xl mb-6 text-gray-700">What forms of entertainment do young people in your country like? Make a list.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-blue-500 mb-4">👍 I like</h4>
+                            <ul class="space-y-3">
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">🎮 Video games</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">📺 TV shows</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">🎬 Cinema</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">🎵 Concerts</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">📚 Reading</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">⚽ Sports</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">🎤 Karaoke</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-pink-500"> <span class="text-xl text-gray-700">💃 Dancing</span></li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-red-500 mb-4">👎 I don't like</h4>
+                            <ul class="space-y-3">
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-red-500"> <span class="text-xl text-gray-700">📺 Soap operas</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-red-500"> <span class="text-xl text-gray-700">📚 Poetry</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-red-500"> <span class="text-xl text-gray-700">🎭 Opera</span></li>
+                                <li class="flex items-center gap-3"><input type="checkbox" class="w-6 h-6 accent-red-500"> <span class="text-xl text-gray-700">📺 Reality shows</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-orange-500 mb-6">📝 Exercise 6b: Adjectives for Entertainment</h3>
+                    <p class="text-xl mb-6 text-gray-700">Use the adjectives below to support your opinion:</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="p-4 bg-gradient-to-br from-red-500/15 to-red-600/15 rounded-xl text-center border border-red-500/20">
+                            <p class="text-2xl font-bold text-gray-700">gripping</p>
+                            <p class="text-lg text-red-500">very exciting, holds your attention</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-blue-500/15 to-blue-600/15 rounded-xl text-center border border-blue-500/20">
+                            <p class="text-2xl font-bold text-gray-700">relaxing</p>
+                            <p class="text-lg text-blue-500">making you feel calm</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-green-500/15 to-green-600/15 rounded-xl text-center border border-green-500/20">
+                            <p class="text-2xl font-bold text-gray-700">exciting</p>
+                            <p class="text-lg text-green-500">thrilling, full of excitement</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-gray-500/15 to-gray-600/15 rounded-xl text-center border border-gray-500/20">
+                            <p class="text-2xl font-bold text-gray-700">pointless</p>
+                            <p class="text-lg text-gray-500">having no purpose or meaning</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-purple-500/15 to-purple-600/15 rounded-xl text-center border border-purple-500/20">
+                            <p class="text-2xl font-bold text-gray-700">interesting</p>
+                            <p class="text-lg text-purple-500">holding your attention</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-yellow-500/15 to-yellow-600/15 rounded-xl text-center border border-yellow-500/20">
+                            <p class="text-2xl font-bold text-gray-700">a good laugh</p>
+                            <p class="text-lg text-yellow-500">very funny, enjoyable</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-orange-500/15 to-orange-600/15 rounded-xl text-center border border-orange-500/20">
+                            <p class="text-2xl font-bold text-gray-700">repetitive</p>
+                            <p class="text-lg text-orange-500">happening again and again</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-pink-500/15 to-pink-600/15 rounded-xl text-center border border-pink-500/20">
+                            <p class="text-2xl font-bold text-gray-700">moving</p>
+                            <p class="text-lg text-pink-500">making you feel strong emotions</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-cyan-500/15 to-cyan-600/15 rounded-xl text-center border border-cyan-500/20">
+                            <p class="text-2xl font-bold text-gray-700">powerful</p>
+                            <p class="text-lg text-cyan-500">having great effect or strength</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-lime-500/15 to-lime-600/15 rounded-xl text-center border border-lime-500/20">
+                            <p class="text-2xl font-bold text-gray-700">boring</p>
+                            <p class="text-lg text-lime-600">not interesting at all</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-teal-500/15 to-teal-600/15 rounded-xl text-center border border-teal-500/20">
+                            <p class="text-2xl font-bold text-gray-700">educational</p>
+                            <p class="text-lg text-teal-500">helping you learn something</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-violet-500/15 to-violet-600/15 rounded-xl text-center border border-violet-500/20">
+                            <p class="text-2xl font-bold text-gray-700">entertaining</p>
+                            <p class="text-lg text-violet-500">fun and enjoyable</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-emerald-500/15 to-emerald-600/15 rounded-xl text-center border border-emerald-500/20">
+                            <p class="text-2xl font-bold text-gray-700">sociable</p>
+                            <p class="text-lg text-emerald-500">enjoying being with others</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-rose-500/15 to-rose-600/15 rounded-xl text-center border border-rose-500/20">
+                            <p class="text-2xl font-bold text-gray-700">anti-social</p>
+                            <p class="text-lg text-rose-500">not wanting to be with people</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                        <h4 class="text-2xl font-bold text-gray-700 mb-4">💬 Make sentences:</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 flex-wrap">
+                                <p class="text-xl text-gray-700">A: I enjoy watching <input class="fill-input w-56" placeholder="soap operas">. I find them <input class="fill-input w-56" placeholder="relaxing"> and <input class="fill-input w-56" placeholder="gripping">.</p>
+                            </div>
+                            <div class="flex items-center gap-4 flex-wrap">
+                                <p class="text-xl text-gray-700">B: Well, I prefer <input class="fill-input w-56" placeholder="concerts">! I find them <input class="fill-input w-56" placeholder="exciting">.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-purple-500 mb-6">📖 More Useful Vocabulary</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-6 bg-purple-500/10 rounded-xl border border-purple-500/20">
+                            <p class="text-2xl font-bold text-gray-700">🎬 screenplay / script</p>
+                            <p class="text-xl text-gray-700">the written text of a film or play</p>
+                            <p class="text-lg text-gray-500 mt-3">"The <strong>script</strong> was brilliantly written."</p>
+                        </div>
+                        <div class="p-6 bg-blue-500/10 rounded-xl border border-blue-500/20">
+                            <p class="text-2xl font-bold text-gray-700">📖 plot / storyline</p>
+                            <p class="text-xl text-gray-700">the sequence of events in a story</p>
+                            <p class="text-lg text-gray-500 mt-3">"The <strong>plot</strong> was full of surprises."</p>
+                        </div>
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="text-2xl font-bold text-gray-700">🎵 soundtrack / theme tune</p>
+                            <p class="text-xl text-gray-700">music for a film or TV show</p>
+                            <p class="text-lg text-gray-500 mt-3">"The <strong>theme tune</strong> is really catchy."</p>
+                        </div>
+                        <div class="p-6 bg-pink-500/10 rounded-xl border border-pink-500/20">
+                            <p class="text-2xl font-bold text-gray-700">📝 review</p>
+                            <p class="text-xl text-gray-700">an opinion about a film/book/show</p>
+                            <p class="text-lg text-gray-500 mt-3">"The film got great <strong>reviews</strong>."</p>
+                        </div>
+                        <div class="p-6 bg-cyan-500/10 rounded-xl border border-cyan-500/20">
+                            <p class="text-2xl font-bold text-gray-700">🎬 director</p>
+                            <p class="text-xl text-gray-700">the person who makes a film</p>
+                            <p class="text-lg text-gray-500 mt-3">"Sergei Bodrov <strong>directed</strong> this film."</p>
+                        </div>
+                        <div class="p-6 bg-red-500/10 rounded-xl border border-red-500/20">
+                            <p class="text-2xl font-bold text-gray-700">🎭 star (verb)</p>
+                            <p class="text-xl text-gray-700">to have a main role in a film/play</p>
+                            <p class="text-lg text-gray-500 mt-3">"She <strong>starred</strong> in the new movie."</p>
+                        </div>
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                            <p class="text-2xl font-bold text-gray-700">📚 bestseller</p>
+                            <p class="text-xl text-gray-700">a book that sells very well</p>
+                            <p class="text-lg text-gray-500 mt-3">"War and Peace is a <strong>bestseller</strong>."</p>
+                        </div>
+                        <div class="p-6 bg-orange-500/10 rounded-xl border border-orange-500/20">
+                            <p class="text-2xl font-bold text-gray-700">💰 box office hit</p>
+                            <p class="text-xl text-gray-700">a very successful film</p>
+                            <p class="text-lg text-gray-500 mt-3">"It became a <strong>box office hit</strong>."</p>
+                        </div>
+                        <div class="p-6 bg-indigo-500/10 rounded-xl border border-indigo-500/20">
+                            <p class="text-2xl font-bold text-gray-700">📝 subtitles</p>
+                            <p class="text-xl text-gray-700">text at the bottom of the screen</p>
+                            <p class="text-lg text-gray-500 mt-3">"I watch films with <strong>subtitles</strong>."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPEAKING SECTION -->
+        <div id="speaking" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-8">🎤 Speaking: Entertainment</h2>
+                
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-pink-500 mb-6">📝 Exercise 4: How do teenagers entertain themselves?</h3>
+                    <p class="text-xl mb-6 text-gray-700">Read again and make notes about how teenagers entertain themselves. Use your notes to tell the class.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-pink-500 mb-4">🇬 UK — Suzi, 18</h4>
+                            <ul class="space-y-3 text-xl text-gray-700">
+                                <li>✅ <strong>Go dancing</strong> at the Ministry of Sound</li>
+                                <li>✅ <strong>Unwind</strong> on Friday nights with a good film</li>
+                                <li>💬 "You just <strong>can't beat the atmosphere</strong>"</li>
+                                <li>💬 "It's totally <strong>unfair</strong> to label teens"</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-green-500 mb-4">🇲🇽 Mexico — Maria, 15</h4>
+                            <ul class="space-y-3 text-xl text-gray-700">
+                                <li>✅ Watch <strong>soap operas</strong> (telenovelas)</li>
+                                <li>✅ <strong>Catchy</strong> theme tunes</li>
+                                <li>✅ Actors become <strong>music stars</strong></li>
+                                <li>💬 "Members of the <strong>cast</strong>... record albums"</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-red-500 mb-4">🇯🇵 Japan — Yoko, 17</h4>
+                            <ul class="space-y-3 text-xl text-gray-700">
+                                <li>✅ <strong>Karaoke</strong> with friends</li>
+                                <li>✅ <strong>Rent</strong> a special room</li>
+                                <li>✅ <strong>Sing along</strong> to the latest music</li>
+                                <li>💬 "It's such a <strong>good laugh</strong>!"</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-orange-500 mb-4">🇮🇳 India — Sanjit, 16</h4>
+                            <ul class="space-y-3 text-xl text-gray-700">
+                                <li>✅ <strong>"Bollywood"</strong> movies</li>
+                                <li>✅ Like <strong>musicals</strong> with singing & dancing</li>
+                                <li>✅ <strong>Predictable storylines</strong> about love</li>
+                                <li>💬 "I can <strong>take it or leave it</strong>"</li>
+                            </ul>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100 md:col-span-2">
+                            <h4 class="text-2xl font-bold text-purple-500 mb-4">🇷🇺 Russia — Anya, 18</h4>
+                            <ul class="space-y-3 text-xl text-gray-700">
+                                <li>✅ <strong>Video game addict</strong></li>
+                                <li>✅ <strong>Incredible graphics</strong> these days</li>
+                                <li>✅ <strong>Shopping centres</strong> with friends</li>
+                                <li>💬 "The best place to see and be seen"</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-8 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xl border border-pink-500/20">
+                        <h4 class="text-3xl font-bold text-gray-700 mb-6">🎙️ Speaking Practice: Talk about your favourite entertainment</h4>
+                        <div class="space-y-4 text-xl">
+                            <p class="text-gray-700">📌 "My favourite form of entertainment is..."</p>
+                            <p class="text-gray-700">📌 "I enjoy it because it's..."</p>
+                            <p class="text-gray-700">📌 "I usually do it with..."</p>
+                            <p class="text-gray-700">📌 "I think it's better than... because..."</p>
+                        </div>
+                        <textarea class="w-full mt-6 p-6 rounded-xl text-xl resize-none" rows="4" placeholder="Write or say your answer here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXERCISE 7 SECTION -->
+        <div id="ex7" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-8">✏️ Exercise 7: Choose the Correct Word</h2>
+                <p class="text-2xl mb-8 text-gray-700">Which form of entertainment is each sentence related to: <strong>TV programmes</strong> 📺 / <strong>theatre</strong> 🎭 / <strong>cinema</strong> 🎬 / <strong>books</strong> 📚?</p>
+                
+                <div class="space-y-8">
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">1. The Phantom of the Opera had a very large <strong>cast / musical</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">cast</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">musical</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 "The Phantom of the Opera" is a famous musical in the theatre.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">2. You need to <strong>book / reserve</strong> in advance if you are going to attend a performance.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">book</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">reserve</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 Both are possible, but "book" is more common for theatre tickets.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">3. Plays are performed on <strong>screen / stage</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">screen</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">stage</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 Plays are performed on stage in a theatre.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">4. Have you seen Superman Returns? It got very good <strong>reviews / critics</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">reviews</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">critics</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 Films get reviews (critics are the people who write them).</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">5. I don't really enjoy watching ones with <strong>subtitles / headings</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">subtitles</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">headings</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 Films are shown with subtitles (text translations at the bottom).</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">6. Harry Potter has an unpredictable <strong>storyline / script</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">storyline</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">script</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 Books have a storyline/plot; films/plays have a script.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">7. Sergei Bodrov <strong>directed / starred</strong> Prisoner of the Mountains.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">directed</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">starred</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 A director makes the film; actors star in it.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">8. I often sing along to the theme <strong>music / tunes</strong> of soap operas.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">music</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">tunes</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 TV shows have "theme tunes" (the opening music).</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">9. War and Peace is a best <strong>seller / office</strong>.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">seller</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">office</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 A bestseller = a book that sells very well.</p>
+                    </div>
+
+                    <div class="glass-card-light p-6">
+                        <p class="text-2xl font-semibold mb-4 text-gray-700">10. They are remaking Anna Karenina and it is expected to become a box <strong>seller / office</strong> hit.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, false)">seller</button>
+                            <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-xl font-bold shadow-sm" onclick="checkAnswer(this, true)">office</button>
+                        </div>
+                        <p class="mt-3 text-lg text-purple-500">💡 A box office hit = a very successful film at the cinema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAMES SECTION -->
+        <div id="games" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-4">🎮 6 Vocabulary Games</h2>
+                <p class="text-2xl text-purple-500 mb-8">Practise and master the vocabulary through fun activities!</p>
+
+                <!-- Game 1: Word Match -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-pink-500 mb-6">🎯 Game 1: Match the Word with its Definition</h3>
+                    <p class="text-xl mb-6 text-gray-700">Click a word on the left, then click its definition on the right:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4" id="game1-left">
+                            <button class="word-card bg-pink-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-pink-500/25 w-full shadow-sm text-gray-700" data-match="square-eyed" onclick="selectMatch(this, 'left')">square-eyed</button>
+                            <button class="word-card bg-blue-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-blue-500/25 w-full shadow-sm text-gray-700" data-match="catchy" onclick="selectMatch(this, 'left')">catchy</button>
+                            <button class="word-card bg-green-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-green-500/25 w-full shadow-sm text-gray-700" data-match="unwind" onclick="selectMatch(this, 'left')">unwind</button>
+                            <button class="word-card bg-yellow-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-yellow-500/25 w-full shadow-sm text-gray-700" data-match="couch potato" onclick="selectMatch(this, 'left')">couch potato</button>
+                            <button class="word-card bg-purple-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-purple-500/25 w-full shadow-sm text-gray-700" data-match="addict" onclick="selectMatch(this, 'left')">addict</button>
+                            <button class="word-card bg-red-500/15 p-6 rounded-xl text-center text-2xl font-bold border border-red-500/25 w-full shadow-sm text-gray-700" data-match="blaring" onclick="selectMatch(this, 'left')">blaring</button>
+                        </div>
+                        <div class="space-y-4" id="game1-right">
+                            <button class="word-card bg-purple-500/15 p-6 rounded-xl text-center text-xl font-bold border border-purple-500/25 w-full shadow-sm text-gray-700" data-match="addict" onclick="selectMatch(this, 'right')">a person who can't stop doing something</button>
+                            <button class="word-card bg-green-500/15 p-6 rounded-xl text-center text-xl font-bold border border-green-500/25 w-full shadow-sm text-gray-700" data-match="unwind" onclick="selectMatch(this, 'right')">to relax after a busy day</button>
+                            <button class="word-card bg-yellow-500/15 p-6 rounded-xl text-center text-xl font-bold border border-yellow-500/25 w-full shadow-sm text-gray-700" data-match="couch potato" onclick="selectMatch(this, 'right')">a lazy person who watches too much TV</button>
+                            <button class="word-card bg-pink-500/15 p-6 rounded-xl text-center text-xl font-bold border border-pink-500/25 w-full shadow-sm text-gray-700" data-match="square-eyed" onclick="selectMatch(this, 'right')">having tired eyes from staring at screens</button>
+                            <button class="word-card bg-blue-500/15 p-6 rounded-xl text-center text-xl font-bold border border-blue-500/25 w-full shadow-sm text-gray-700" data-match="catchy" onclick="selectMatch(this, 'right')">easy to remember (music/tune)</button>
+                            <button class="word-card bg-red-500/15 p-6 rounded-xl text-center text-xl font-bold border border-red-500/25 w-full shadow-sm text-gray-700" data-match="blaring" onclick="selectMatch(this, 'right')">playing very loudly</button>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center gap-6">
+                        <div class="text-2xl text-gray-700">⭐ Score: <span id="game1-score" class="text-pink-500 font-bold">0</span>/6</div>
+                        <button class="px-8 py-4 bg-pink-500 hover:bg-pink-600 rounded-xl font-bold text-xl transition text-white" onclick="resetGame1()">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <!-- Game 2: Fill in the Blanks -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-blue-500 mb-6">✏️ Game 2: Fill in the Missing Word</h3>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. "I think it's totally <input class="fill-input w-48" id="g2q1" placeholder="???"> to label teens as square-eyed!"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. The theme tunes are usually really <input class="fill-input w-48" id="g2q2" placeholder="???">!</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. I like to <input class="fill-input w-48" id="g2q3" placeholder="???"> on a Friday night.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. I have to admit that I'm a bit of a video game <input class="fill-input w-48" id="g2q4" placeholder="???">.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">5. You just can't <input class="fill-input w-72" id="g2q5" placeholder="??? ???"> when the music's blaring!</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">6. The music was <input class="fill-input w-48" id="g2q6" placeholder="???"> — we could hear it from the street!</p>
+                        </div>
+                    </div>
+                    <button class="mt-6 px-8 py-4 bg-blue-500 hover:bg-blue-600 rounded-xl font-bold text-xl transition text-white" onclick="checkGame2()">✅ Check Answers</button>
+                    <div class="mt-4 text-2xl" id="game2-result"></div>
+                </div>
+
+                <!-- Game 3: Speed Quiz (was Game 4) -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-yellow-500 mb-6">⚡ Game 3: Speed Quiz</h3>
+                    <p class="text-xl mb-6 text-gray-700">You have 30 seconds! Choose the correct answer:</p>
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xl mb-3">
+                            <span class="text-gray-700">⏱️ Time: <span id="timer" class="text-yellow-500 font-bold">30</span>s</span>
+                            <span class="text-gray-700">⭐ Score: <span id="game4-score" class="text-yellow-500 font-bold">0</span></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div id="timer-bar" class="progress-bar bg-yellow-500 h-4 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div id="game4-question" class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-3xl text-center mb-6 text-gray-700" id="g4-q-text">What does "catchy" mean?</p>
+                        <div class="grid grid-cols-2 gap-4" id="g4-options">
+                            <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-xl font-bold shadow-sm text-gray-700" onclick="answerGame4(this, true)">Easy to remember (music)</button>
+                            <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-xl font-bold shadow-sm text-gray-700" onclick="answerGame4(this, false)">Boring</button>
+                            <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-xl font-bold shadow-sm text-gray-700" onclick="answerGame4(this, false)">Very loud</button>
+                            <button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-xl font-bold shadow-sm text-gray-700" onclick="answerGame4(this, false)">Very quiet</button>
+                        </div>
+                    </div>
+                    <button class="mt-6 px-8 py-4 bg-yellow-500 hover:bg-yellow-600 rounded-xl font-bold text-xl transition text-white" onclick="startGame4()" id="g4-start">🚀 Start!</button>
+                </div>
+
+                <!-- Game 4: Word Scramble (was Game 5) -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-purple-500 mb-6">🔀 Game 4: Unscramble the Word</h3>
+                    <p class="text-xl mb-6 text-gray-700">The letters are mixed up! Form the correct word:</p>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-4xl font-mono text-center mb-4 tracking-widest text-purple-500">Y A C T C H</p>
+                            <div class="flex justify-center gap-3">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="0" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="1" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="2" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="3" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="4" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="5" oninput="moveNext(this)">
+                            </div>
+                            <button class="mt-4 px-6 py-3 bg-purple-500 rounded-xl font-bold text-xl text-white" onclick="checkScramble(this, 'catchy')">Check</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-4xl font-mono text-center mb-4 tracking-widest text-blue-500">I N D W U</p>
+                            <div class="flex justify-center gap-3">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="0" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="1" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="2" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="3" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="4" oninput="moveNext(this)">
+                            </div>
+                            <button class="mt-4 px-6 py-3 bg-blue-500 rounded-xl font-bold text-xl text-white" onclick="checkScramble(this, 'unwind')">Check</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-4xl font-mono text-center mb-4 tracking-widest text-green-500">N I R A L B G</p>
+                            <div class="flex justify-center gap-3">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="0" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="1" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="2" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="3" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="4" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="5" oninput="moveNext(this)">
+                                <input class="fill-input w-14 text-center" maxlength="1" data-letter="6" oninput="moveNext(this)">
+                            </div>
+                            <button class="mt-4 px-6 py-3 bg-green-500 rounded-xl font-bold text-xl text-white" onclick="checkScramble(this, 'blaring')">Check</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game 5: True or False (was Game 6) -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-red-500 mb-6">✅❌ Game 5: True or False?</h3>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">1. In the UK, 75% of 5 to 16-year-olds play video games every day.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-green-500 hidden tf-explanation">✅ Correct! 75% of teens play video games every day.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">2. "Couch potato" means a person who loves sports.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-red-500 hidden tf-explanation">❌ False! "Couch potato" = a lazy person who watches too much TV.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">3. Maria from Mexico likes soap operas because the theme tunes are catchy.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-green-500 hidden tf-explanation">✅ Correct! Maria says: "The theme tunes... are usually really catchy!"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">4. Yoko from Japan prefers watching TV to going to karaoke.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-red-500 hidden tf-explanation">❌ False! Yoko prefers karaoke: "my favourite thing to do is to go out to 'karaoke'"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">5. Anya from Russia admits she is a video game addict.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-green-500 hidden tf-explanation">✅ Correct! Anya says: "I have to admit that I'm a bit of a video game addict."</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">6. Sanjit from India thinks Bollywood movies are more like musicals.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-green-500/15 rounded-xl text-center text-xl font-bold border border-green-500/25 shadow-sm text-gray-700" onclick="checkTF(this, true)">✅ True</button>
+                                <button class="flex-1 p-4 bg-red-500/15 rounded-xl text-center text-xl font-bold border border-red-500/25 shadow-sm text-gray-700" onclick="checkTF(this, false)">❌ False</button>
+                            </div>
+                            <p class="mt-3 text-lg text-green-500 hidden tf-explanation">✅ Correct! Sanjit says: "Bollywood movies are more like musicals really."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game 6: Categories (was Game 7) -->
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-cyan-500 mb-6">📂 Game 6: Sort into Categories</h3>
+                    <p class="text-xl mb-6 text-gray-700">Click a word, then click the correct category:</p>
+                    
+                    <div class="mb-8 p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                        <p class="text-center text-2xl font-bold mb-4 text-gray-700">Words:</p>
+                        <div class="flex flex-wrap gap-3 justify-center" id="g7-words">
+                            <span class="px-6 py-3 bg-pink-500/15 rounded-full text-xl font-bold cursor-pointer border border-pink-500/25 text-gray-700" data-cat="TV" onclick="this.remove(); addToCat('TV', 'soap operas')">soap operas</span>
+                            <span class="px-6 py-3 bg-blue-500/15 rounded-full text-xl font-bold cursor-pointer border border-blue-500/25 text-gray-700" data-cat="cinema" onclick="this.remove(); addToCat('cinema', 'reviews')">reviews</span>
+                            <span class="px-6 py-3 bg-green-500/15 rounded-full text-xl font-bold cursor-pointer border border-green-500/25 text-gray-700" data-cat="theatre" onclick="this.remove(); addToCat('theatre', 'stage')">stage</span>
+                            <span class="px-6 py-3 bg-yellow-500/15 rounded-full text-xl font-bold cursor-pointer border border-yellow-500/25 text-gray-700" data-cat="books" onclick="this.remove(); addToCat('books', 'bestseller')">bestseller</span>
+                            <span class="px-6 py-3 bg-purple-500/15 rounded-full text-xl font-bold cursor-pointer border border-purple-500/25 text-gray-700" data-cat="TV" onclick="this.remove(); addToCat('TV', 'channel')">channel</span>
+                            <span class="px-6 py-3 bg-orange-500/15 rounded-full text-xl font-bold cursor-pointer border border-orange-500/25 text-gray-700" data-cat="cinema" onclick="this.remove(); addToCat('cinema', 'box office')">box office</span>
+                            <span class="px-6 py-3 bg-red-500/15 rounded-full text-xl font-bold cursor-pointer border border-red-500/25 text-gray-700" data-cat="theatre" onclick="this.remove(); addToCat('theatre', 'cast')">cast</span>
+                            <span class="px-6 py-3 bg-indigo-500/15 rounded-full text-xl font-bold cursor-pointer border border-indigo-500/25 text-gray-700" data-cat="books" onclick="this.remove(); addToCat('books', 'plot')">plot</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div class="p-6 bg-pink-500/10 rounded-xl border border-pink-500/20" id="cat-TV">
+                            <h4 class="text-2xl font-bold text-center text-pink-500 mb-4">📺 TV</h4>
+                            <div class="space-y-3 min-h-[80px]"></div>
+                        </div>
+                        <div class="p-6 bg-blue-500/10 rounded-xl border border-blue-500/20" id="cat-cinema">
+                            <h4 class="text-2xl font-bold text-center text-blue-500 mb-4">🎬 Cinema</h4>
+                            <div class="space-y-3 min-h-[80px]"></div>
+                        </div>
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20" id="cat-theatre">
+                            <h4 class="text-2xl font-bold text-center text-green-500 mb-4">🎭 Theatre</h4>
+                            <div class="space-y-3 min-h-[80px]"></div>
+                        </div>
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20" id="cat-books">
+                            <h4 class="text-2xl font-bold text-center text-yellow-500 mb-4">📚 Books</h4>
+                            <div class="space-y-3 min-h-[80px]"></div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                        <div class="text-2xl text-gray-700">✅ Correct: <span id="g7-score" class="text-cyan-500 font-bold">0</span>/8</div>
+                        <button class="px-8 py-4 bg-cyan-500 hover:bg-cyan-600 rounded-xl font-bold text-xl transition text-white" onclick="resetGame7()">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VPR SECTION -->
+        <div id="vpr" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-4">📋 VPR-Style Tasks</h2>
+                <p class="text-2xl text-purple-500 mb-8">Practice in the format of the national exam!</p>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-red-500 mb-6">📖 Task 1: Reading Comprehension</h3>
+                    <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100 mb-6">
+                        <p class="text-xl leading-relaxed text-gray-700">
+                            Read the text and answer the questions. Choose <strong>True (T)</strong>, <strong>False (F)</strong>, or <strong>Not Stated (NS)</strong>.
+                        </p>
+                        <div class="mt-6 p-6 bg-purple-500/10 rounded-xl border border-purple-500/20">
+                            <p class="text-xl italic leading-relaxed text-gray-700">
+                                "Teenagers in different countries have different ways of entertaining themselves. In Japan, karaoke is extremely popular among young people. Groups of friends rent special rooms where they can sing along to the latest music. In India, Bollywood movies are the main form of entertainment. These films are like musicals with lots of singing and dancing. In Russia, many teenagers enjoy playing video games and visiting shopping centres with their friends. In the UK, teenagers watch 2 to 3 hours of TV per day, and many also enjoy going to nightclubs to dance."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">1. Karaoke is popular among young people in China.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">True</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">False</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'NS')">Not Stated</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">2. Bollywood movies are like musicals with singing and dancing.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">True</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">False</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'NS')">Not Stated</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">3. Russian teenagers prefer reading books to playing video games.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">True</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'NS')">False</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">Not Stated</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">4. In Japan, friends rent special rooms for karaoke.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">True</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">False</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'NS')">Not Stated</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl mb-4 text-gray-700">5. UK teenagers never go dancing at nightclubs.</p>
+                            <div class="flex gap-4">
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">True</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">False</button>
+                                <button class="flex-1 p-4 bg-white/70 rounded-xl text-center text-xl font-bold border border-gray-200 shadow-sm text-gray-700" onclick="checkVPR(this, 'NS')">Not Stated</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-blue-500 mb-6">📝 Task 2: Vocabulary in Context</h3>
+                    <p class="text-xl mb-6 text-gray-700">Choose the correct word to fill the gap:</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. The melody is so _____ that I can't get it out of my head!</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">boring</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">catchy</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">pointless</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">repetitive</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. After a long day at school, I like to _____ by watching a film.</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">unwind</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">admit</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">rent</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">blare</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. He's such a _____ — he never leaves his sofa!</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">addict</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">couch potato</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">square-eye</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">sociable</button>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. The music was _____ — we could hear it from the street!</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">catchy</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">unwinding</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'T')">blaring</button>
+                                <button class="quiz-option bg-white/70 p-4 rounded-xl border border-gray-200 text-center text-xl font-bold shadow-sm text-gray-700" onclick="checkVPR(this, 'F')">predictable</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-green-500 mb-6">🔤 Task 3: Grammar</h3>
+                    <p class="text-xl mb-6 text-gray-700">Put the verb in brackets into the correct form:</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. I enjoy <input class="fill-input w-48" placeholder="???"> (watch) TV in the evening.</p>
+                            <p class="text-lg text-purple-500 mt-2">💡 enjoy + V-ing</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. She prefers <input class="fill-input w-48" placeholder="???"> (go) to the cinema rather than staying at home.</p>
+                            <p class="text-lg text-purple-500 mt-2">💡 prefer + to V / V-ing</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. They <input class="fill-input w-48" placeholder="???"> (not/like) soap operas because they are too repetitive.</p>
+                            <p class="text-lg text-purple-500 mt-2">💡 don't/doesn't like</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. This film <input class="fill-input w-48" placeholder="???"> (make) by a famous director.</p>
+                            <p class="text-lg text-purple-500 mt-2">💡 Passive Voice: was made</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">5. If I <input class="fill-input w-48" placeholder="???"> (have) time, I will go to the concert.</p>
+                            <p class="text-lg text-purple-500 mt-2">💡 First Conditional: have</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-yellow-500 mb-6">✍️ Task 4: Writing</h3>
+                    <p class="text-xl mb-6 text-gray-700">Write a reply to your friend's email (100-120 words):</p>
+                    <div class="p-6 bg-purple-500/10 rounded-xl mb-6 border border-purple-500/20">
+                        <p class="text-xl italic text-gray-700">"Hi! I'm doing a project about teenagers' entertainment in different countries. What do you and your friends like doing in your free time? What's your favourite form of entertainment and why? Do you think teenagers spend too much time on screens? Write back soon! — Alex"</p>
+                    </div>
+                    <textarea class="w-full p-6 rounded-xl text-xl resize-none" rows="8" placeholder="Start: Dear Alex, Thank you for your letter..."></textarea>
+                    <div class="mt-6 p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                        <h4 class="text-2xl font-bold mb-4 text-gray-700">📌 Email plan:</h4>
+                        <ol class="list-decimal list-inside space-y-2 text-xl text-gray-700">
+                            <li>Greeting + thank for the email</li>
+                            <li>Answer Q1: what you and friends do in free time</li>
+                            <li>Answer Q2: favourite entertainment and why</li>
+                            <li>Answer Q3: opinion about screen time</li>
+                            <li>Closing phrases + goodbye</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-pink-500 mb-6">🎤 Task 5: Monologue</h3>
+                    <p class="text-xl mb-6 text-gray-700">Prepare a monologue (10-12 sentences) on the topic:</p>
+                    <div class="p-6 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xl mb-6 border border-pink-500/20">
+                        <h4 class="text-3xl font-bold text-center text-gray-700">"Entertainment in My Life"</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-blue-500 mb-4">📌 Introduction:</h4>
+                            <p class="text-xl text-gray-700">• I'd like to talk about entertainment in my life.</p>
+                            <p class="text-xl text-gray-700">• There are many ways teenagers entertain themselves nowadays.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-green-500 mb-4">📌 Main part:</h4>
+                            <p class="text-xl text-gray-700">• My favourite form of entertainment is...</p>
+                            <p class="text-xl text-gray-700">• I enjoy it because it's...</p>
+                            <p class="text-xl text-gray-700">• I usually do it with...</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-yellow-500 mb-4">📌 Comparison:</h4>
+                            <p class="text-xl text-gray-700">• I think ... is better than ... because...</p>
+                            <p class="text-xl text-gray-700">• Some people prefer ... but I prefer ...</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold text-purple-500 mb-4">📌 Conclusion:</h4>
+                            <p class="text-xl text-gray-700">• In conclusion, entertainment plays an important role...</p>
+                            <p class="text-xl text-gray-700">• I believe that...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-cyan-500 mb-6">🔧 Task 6: Word Formation</h3>
+                    <p class="text-xl mb-6 text-gray-700">Form a word from the one in brackets that fits the gap:</p>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. I find soap operas very <input class="fill-input w-56" placeholder="???"> (ENTERTAIN).</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. It's <input class="fill-input w-56" placeholder="???"> (FAIR) to call all teens couch potatoes!</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. The <input class="fill-input w-56" placeholder="???"> (GRAPH) in modern video games are incredible.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. This book is a real best<input class="fill-input w-56" placeholder="???"> (SELL).</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">5. Going to karaoke is a very <input class="fill-input w-56" placeholder="???"> (SOCIABLE) activity.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXTRA TASKS SECTION -->
+        <div id="extra" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-4">⭐ Extra Tasks</h2>
+                <p class="text-2xl text-purple-500 mb-8">Additional challenges for advanced learners!</p>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-pink-500 mb-6">🔍 Extra 1: Define the Word from the Description</h3>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. A person who sits on the sofa and watches TV all day 🛋️</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'couch potato')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. Music that you can't forget and keeps playing in your head 🎵🧠</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'catchy')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. To relax after a busy or stressful day 😴➡️😊</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'unwind')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. A person who can't stop doing something (e.g., playing games) 🎮</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'addict')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">5. Very loud sound that you can hear from far away 🔊</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'blaring')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">6. A TV drama series about the lives of a group of people 📺❤️</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-pink-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'soap opera')">OK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-blue-500 mb-6">🔄 Extra 2: Rewrite the Sentence</h3>
+                    <p class="text-xl mb-6 text-gray-700">Rewrite the sentence using the word in brackets. Do not change the meaning:</p>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. "People say that teenagers watch too much TV."</p>
+                            <p class="text-xl text-purple-500">(label)</p>
+                            <p class="text-2xl text-gray-700">→ Teenagers are often <input class="fill-input w-96" placeholder="???"> as the square-eyed generation.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. "I can't imagine anything better than the atmosphere at a concert."</p>
+                            <p class="text-xl text-purple-500">(beat)</p>
+                            <p class="text-2xl text-gray-700">→ You just <input class="fill-input w-96" placeholder="???"> at a concert.</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. "I don't really care about Indian TV — it doesn't matter to me."</p>
+                            <p class="text-xl text-purple-500">(take it or leave it)</p>
+                            <p class="text-2xl text-gray-700">→ Indian TV is ok, but I <input class="fill-input w-96" placeholder="???">.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-green-500 mb-6">💬 Extra 3: Discussion Questions</h3>
+                    <p class="text-xl mb-6 text-gray-700">Discuss these questions with a partner or write your opinion:</p>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-xl border border-green-500/20">
+                            <p class="text-2xl text-gray-700">1. 🤔 Do you think the term "square-eyed generation" is fair? Why/Why not?</p>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="2" placeholder="Your opinion..."></textarea>
+                        </div>
+                        <div class="p-6 bg-gradient-to-r from-blue-500/10 to-blue-600/10 rounded-xl border border-blue-500/20">
+                            <p class="text-2xl text-gray-700">2. 🌍 How is entertainment different in your country compared to other countries?</p>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="2" placeholder="Your opinion..."></textarea>
+                        </div>
+                        <div class="p-6 bg-gradient-to-r from-purple-500/10 to-purple-600/10 rounded-xl border border-purple-500/20">
+                            <p class="text-2xl text-gray-700">3. 📱 Is social media a form of entertainment? Is it good or bad?</p>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="2" placeholder="Your opinion..."></textarea>
+                        </div>
+                        <div class="p-6 bg-gradient-to-r from-pink-500/10 to-pink-600/10 rounded-xl border border-pink-500/20">
+                            <p class="text-2xl text-gray-700">4. 🎮 Should parents limit the time teenagers spend on screens?</p>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="2" placeholder="Your opinion..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-yellow-500 mb-6">🔗 Extra 4: Collocations</h3>
+                    <p class="text-xl mb-6 text-gray-700">Match the words to make correct collocations:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-pink-500/15 rounded-lg font-bold border border-pink-500/25 text-gray-700 text-xl">go</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-pink-500/15 rounded-lg font-bold border border-pink-500/25 text-gray-700 text-xl">dancing</span>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-blue-500/15 rounded-lg font-bold border border-blue-500/25 text-gray-700 text-xl">sing</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-blue-500/15 rounded-lg font-bold border border-blue-500/25 text-gray-700 text-xl">along</span>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-green-500/15 rounded-lg font-bold border border-green-500/25 text-gray-700 text-xl">theme</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-green-500/15 rounded-lg font-bold border border-green-500/25 text-gray-700 text-xl">tune</span>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">record</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">an album</span>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-purple-500/15 rounded-lg font-bold border border-purple-500/25 text-gray-700 text-xl">box</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-purple-500/15 rounded-lg font-bold border border-purple-500/25 text-gray-700 text-xl">office hit</span>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <span class="px-6 py-3 bg-orange-500/15 rounded-lg font-bold border border-orange-500/25 text-gray-700 text-xl">best</span>
+                                    <span class="text-xl">→</span>
+                                    <span class="px-6 py-3 bg-orange-500/15 rounded-lg font-bold border border-orange-500/25 text-gray-700 text-xl">seller</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="text-2xl font-bold mb-4 text-gray-700">Make sentences:</h4>
+                            <div class="space-y-3">
+                                <textarea class="w-full p-4 rounded-xl text-xl resize-none" rows="1" placeholder="go dancing..."></textarea>
+                                <textarea class="w-full p-4 rounded-xl text-xl resize-none" rows="1" placeholder="sing along..."></textarea>
+                                <textarea class="w-full p-4 rounded-xl text-xl resize-none" rows="1" placeholder="theme tune..."></textarea>
+                                <textarea class="w-full p-4 rounded-xl text-xl resize-none" rows="1" placeholder="record an album..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-purple-500 mb-6">🎭 Extra 5: Entertainment Idioms</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-pink-500">🎬 It's not my cup of tea</p>
+                            <p class="text-xl text-gray-700">It's not what I like / I don't enjoy it</p>
+                            <p class="text-lg text-gray-500 mt-3">"Soap operas? It's not my cup of tea."</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-blue-500">📺 Binge-watch</p>
+                            <p class="text-xl text-gray-700">Watch many episodes in a row</p>
+                            <p class="text-lg text-gray-500 mt-3">"I binge-watched the whole series in one day!"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-green-500">🎵 Music to my ears</p>
+                            <p class="text-xl text-gray-700">Very pleasant news</p>
+                            <p class="text-lg text-gray-500 mt-3">"The concert tickets are free? That's music to my ears!"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-yellow-500">🎭 All that glitters is not gold</p>
+                            <p class="text-xl text-gray-700">Not everything that looks good is good</p>
+                            <p class="text-lg text-gray-500 mt-3">"Reality TV seems fun, but all that glitters is not gold."</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-cyan-500">📺 A cliffhanger</p>
+                            <p class="text-xl text-gray-700">An ending that makes you want to know more</p>
+                            <p class="text-lg text-gray-500 mt-3">"The episode ended with a cliffhanger!"</p>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl font-bold text-orange-500">🌟 Steal the show</p>
+                            <p class="text-xl text-gray-700">Be the best performer</p>
+                            <p class="text-lg text-gray-500 mt-3">"The young actor stole the show."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-red-500 mb-6">↔️ Extra 6: Find the Opposite</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. exciting → <input class="fill-input w-56" placeholder="???"></p>
+                            <button class="ml-4 px-6 py-3 bg-red-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'boring')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. sociable → <input class="fill-input w-56" placeholder="???"></p>
+                            <button class="ml-4 px-6 py-3 bg-red-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'anti-social')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. fair → <input class="fill-input w-56" placeholder="???"></p>
+                            <button class="ml-4 px-6 py-3 bg-red-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'unfair')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. predictable → <input class="fill-input w-56" placeholder="???"></p>
+                            <button class="ml-4 px-6 py-3 bg-red-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'unpredictable')">OK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8">
+                    <h3 class="text-3xl font-bold text-indigo-500 mb-6">🧩 Extra 7: What am I?</h3>
+                    <p class="text-xl mb-6 text-gray-700">Read the clues and guess the word:</p>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">1. I am a form of entertainment. I have actors, a stage, and a script. People book tickets to see me. 🎭</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-indigo-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'theatre')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">2. I am a type of film from India. I have lots of singing, dancing, and predictable storylines about love. 🇮🇳</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-indigo-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'Bollywood')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">3. I am an activity. You go to a special room with friends and sing popular songs. 🎤</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-indigo-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'karaoke')">OK</button>
+                        </div>
+                        <div class="p-6 bg-white/50 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-2xl text-gray-700">4. I am a person. I make films. I tell actors what to do. 🎬</p>
+                            <input class="fill-input w-72" placeholder="???">
+                            <button class="ml-4 px-6 py-3 bg-indigo-500 rounded-xl font-bold text-xl text-white" onclick="checkExtra(this, 'director')">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOMEWORK SECTION -->
+        <div id="homework" class="section px-4 max-w-7xl mx-auto">
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-5xl font-black text-gradient mb-4">🏠 Homework</h2>
+                <p class="text-2xl text-purple-500 mb-8">Three levels of difficulty — choose yours!</p>
+
+                <div class="glass-card-light p-8 mb-8 border-l-4 border-green-500">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-5xl">🟢</span>
+                        <h3 class="text-3xl font-bold text-green-500">Level 1: Easy (Basic)</h3>
+                        <span class="badge bg-green-500/20 text-green-500 text-lg">⭐</span>
+                    </div>
+                    <div class="space-y-6 text-xl">
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">✏️ Task 1: Translate the words</p>
+                            <p class="text-gray-700 text-xl">Translate 10 words from the lesson:</p>
+                            <ol class="list-decimal list-inside mt-3 space-y-2 ml-4">
+                                <li class="text-gray-700">square-eyed → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">couch potato → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">catchy → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">unwind → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">blaring → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">anti-social → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">addict → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">unfair → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">rent → <input class="fill-input w-56" placeholder="???"></li>
+                                <li class="text-gray-700">cast → <input class="fill-input w-56" placeholder="???"></li>
+                            </ol>
+                        </div>
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">📖 Task 2: Read the text</p>
+                            <p class="text-gray-700 text-xl">Re-read "A Square-Eyed Generation?" (pp. 122-123) and write down 5 new words with their meanings.</p>
+                        </div>
+                        <div class="p-6 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">✍️ Task 3: Write 5 sentences</p>
+                            <p class="text-gray-700 text-xl">Use the words from the lesson: <em>catchy, unwind, couch potato, addictive, entertaining</em></p>
+                            <textarea class="w-full mt-3 p-4 rounded-xl text-xl resize-none" rows="5" placeholder="1. The song is so catchy that...&#10;2. I like to unwind by...&#10;3. My brother is a couch potato because...&#10;4. Video games can be addictive...&#10;5. I find concerts entertaining because..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8 border-l-4 border-yellow-500">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-5xl">🟡</span>
+                        <h3 class="text-3xl font-bold text-yellow-500">Level 2: Medium (Intermediate)</h3>
+                        <span class="badge bg-yellow-500/20 text-yellow-500 text-lg">⭐⭐</span>
+                    </div>
+                    <div class="space-y-6 text-xl">
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">📝 Task 1: Vocabulary Gap Fill</p>
+                            <p class="text-gray-700 text-xl">Fill in the gaps with words from the box:</p>
+                            <div class="flex flex-wrap gap-3 mb-4">
+                                <span class="px-4 py-2 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">unwind</span>
+                                <span class="px-4 py-2 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">catchy</span>
+                                <span class="px-4 py-2 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">addict</span>
+                                <span class="px-4 py-2 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">blaring</span>
+                                <span class="px-4 py-2 bg-yellow-500/15 rounded-lg font-bold border border-yellow-500/25 text-gray-700 text-xl">unfair</span>
+                            </div>
+                            <ol class="list-decimal list-inside space-y-3 ml-4">
+                                <li class="text-gray-700">I think it's <input class="fill-input w-40" placeholder="???"> to call teens square-eyed.</li>
+                                <li class="text-gray-700">The melody is so <input class="fill-input w-40" placeholder="???"> that I can't forget it.</li>
+                                <li class="text-gray-700">After school, I like to <input class="fill-input w-40" placeholder="???"> by listening to music.</li>
+                                <li class="text-gray-700">My friend is a video game <input class="fill-input w-40" placeholder="???">.</li>
+                                <li class="text-gray-700">The music was <input class="fill-input w-40" placeholder="???"> — we could hear it from outside!</li>
+                            </ol>
+                        </div>
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">📖 Task 2: Answer the Questions</p>
+                            <p class="text-gray-700 text-xl">Answer the questions about the text (in full sentences):</p>
+                            <ol class="list-decimal list-inside space-y-3 ml-4">
+                                <li class="text-gray-700">What forms of entertainment do UK teenagers enjoy?</li>
+                                <li class="text-gray-700">Why are soap operas popular in Mexico?</li>
+                                <li class="text-gray-700">What is Yoko's favourite activity?</li>
+                                <li class="text-gray-700">What does Sanjit think about Indian TV?</li>
+                                <li class="text-gray-700">What does Anya admit about herself?</li>
+                            </ol>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="8" placeholder="1. UK teenagers enjoy...&#10;2. Soap operas are popular in Mexico because...&#10;3. Yoko's favourite activity is...&#10;4. Sanjit thinks that...&#10;5. Anya admits that..."></textarea>
+                        </div>
+                        <div class="p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">✍️ Task 3: Mini-essay (80-100 words)</p>
+                            <p class="text-gray-700 text-xl">Topic: <strong>"My Favourite Form of Entertainment"</strong></p>
+                            <textarea class="w-full mt-3 p-4 rounded-xl text-xl resize-none" rows="6" placeholder="Write about your favourite form of entertainment. Why do you like it? How often do you do it? Who do you do it with?"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card-light p-8 mb-8 border-l-4 border-red-500">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-5xl">🔴</span>
+                        <h3 class="text-3xl font-bold text-red-500">Level 3: Hard (Advanced)</h3>
+                        <span class="badge bg-red-500/20 text-red-500 text-lg">⭐⭐⭐</span>
+                    </div>
+                    <div class="space-y-6 text-xl">
+                        <div class="p-6 bg-red-500/10 rounded-xl border border-red-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">✍️ Task 1: Essay (150-180 words)</p>
+                            <p class="text-gray-700 text-xl">Write an essay on the topic:</p>
+                            <div class="p-4 bg-red-500/15 rounded-xl mb-4 border border-red-500/25">
+                                <p class="text-2xl font-bold text-center text-gray-700">"Are teenagers today really a 'square-eyed generation'? Discuss."</p>
+                            </div>
+                            <p class="text-lg text-gray-500 mb-3">Include:</p>
+                            <ul class="list-disc list-inside space-y-2 text-lg text-gray-500 ml-4">
+                                <li>Introduction + thesis statement</li>
+                                <li>2 arguments "for" and "against"</li>
+                                <li>Examples from the text and personal experience</li>
+                                <li>Conclusion with your own opinion</li>
+                                <li>Vocabulary from the lesson: <em>square-eyed, couch potato, unwind, anti-social, addictive, etc.</em></li>
+                            </ul>
+                            <textarea class="w-full mt-4 p-4 rounded-xl text-xl resize-none" rows="10" placeholder="Nowadays, many people describe teenagers as the 'square-eyed generation'..."></textarea>
+                        </div>
+                        <div class="p-6 bg-red-500/10 rounded-xl border border-red-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">📊 Task 2: Survey & Report</p>
+                            <p class="text-gray-700 text-xl">Conduct a survey among 5 classmates:</p>
+                            <ul class="list-disc list-inside space-y-2 ml-4 text-gray-700 text-xl">
+                                <li>How many hours a day do they spend on screens?</li>
+                                <li>What is their favourite form of entertainment?</li>
+                                <li>Do they consider themselves "couch potatoes"?</li>
+                            </ul>
+                            <p class="mt-4 text-gray-700 text-xl">Write a report (100-120 words) using the survey </p>
+                            <textarea class="w-full mt-3 p-4 rounded-xl text-xl resize-none" rows="6" placeholder="I conducted a survey among 5 classmates about their entertainment habits..."></textarea>
+                        </div>
+                        <div class="p-6 bg-red-500/10 rounded-xl border border-red-500/20">
+                            <p class="font-bold mb-3 text-gray-700 text-2xl">🎬 Task 3: Creative Task</p>
+                            <p class="text-gray-700 text-xl">Create a poster or presentation on the topic:</p>
+                            <div class="p-4 bg-red-500/15 rounded-xl mb-4 border border-red-500/25">
+                                <p class="text-2xl font-bold text-center text-gray-700">"Entertainment Around the World"</p>
+                            </div>
+                            <p class="text-gray-700 text-xl">Include information about at least 3 countries from the lesson + Russia. Use the lesson vocabulary and interesting facts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center py-8 px-4">
+            <div class="glass-card p-8 max-w-2xl mx-auto">
+                <p class="text-3xl font-bold text-gradient mb-3">🎓 Spotlight 10 — Unit 7a</p>
+                <p class="text-xl text-purple-500">A Square-Eyed Generation?</p>
+                <p class="text-lg text-gray-500 mt-4">Reading Skills • Entertainment • Vocabulary</p>
+                <div class="flex justify-center gap-6 mt-6">
+                    <span class="text-4xl">📺</span>
+                    <span class="text-4xl">🎮</span>
+                    <span class="text-4xl">🎬</span>
+                    <span class="text-4xl">🎭</span>
+                    <span class="text-4xl">📚</span>
+                    <span class="text-4xl">🎵</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Check answer (general)
+        function checkAnswer(btn, isCorrect, explanation) {
+            if (btn.classList.contains('correct-answer') || btn.classList.contains('wrong-answer')) return;
+            
+            if (isCorrect) {
+                btn.classList.add('correct-answer');
+                btn.innerHTML = '✅ ' + btn.textContent;
+                createConfetti();
+            } else {
+                btn.classList.add('wrong-answer');
+                btn.innerHTML = '❌ ' + btn.textContent;
+            }
+        }
+
+        // Confetti
+        function createConfetti() {
+            const colors = ['#f72585', '#b5179e', '#7209b7', '#560bad', '#480ca8', '#3a0ca3', '#3f37c9', '#4361ee', '#4895ef', '#4cc9f0', '#ff6b6b', '#ffa500', '#00b894', '#667eea', '#f093fb'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // Game 1: Word Match
+        let selectedLeft = null;
+        let game1Score = 0;
+
+        function selectMatch(btn, side) {
+            if (btn.classList.contains('correct-answer')) return;
+            
+            if (side === 'left') {
+                document.querySelectorAll('#game1-left .word-card').forEach(b => b.style.border = '');
+                btn.style.border = '3px solid #f72585';
+                selectedLeft = btn;
+            } else if (selectedLeft) {
+                const match1 = selectedLeft.dataset.match;
+                const match2 = btn.dataset.match;
+                
+                if (match1 === match2) {
+                    selectedLeft.classList.add('correct-answer');
+                    btn.classList.add('correct-answer');
+                    game1Score++;
+                    document.getElementById('game1-score').textContent = game1Score;
+                    if (game1Score === 6) createConfetti();
+                } else {
+                    btn.classList.add('wrong-answer');
+                    setTimeout(() => btn.classList.remove('wrong-answer'), 1000);
+                }
+                document.querySelectorAll('#game1-left .word-card').forEach(b => b.style.border = '');
+                selectedLeft = null;
+            }
+        }
+
+        function resetGame1() {
+            game1Score = 0;
+            document.getElementById('game1-score').textContent = '0';
+            document.querySelectorAll('#game1 .word-card').forEach(b => {
+                b.classList.remove('correct-answer', 'wrong-answer');
+                b.style.border = '';
+            });
+            selectedLeft = null;
+        }
+
+        // Game 2: Fill in the blanks
+        function checkGame2() {
+            const answers = {
+                g2q1: 'unfair',
+                g2q2: 'catchy',
+                g2q3: 'unwind',
+                g2q4: 'addict',
+                g2q5: 'beat the atmosphere',
+                g2q6: 'blaring'
+            };
+            let correct = 0;
+            for (let [id, answer] of Object.entries(answers)) {
+                const input = document.getElementById(id);
+                if (input.value.toLowerCase().trim() === answer.toLowerCase()) {
+                    input.classList.add('correct');
+                    input.classList.remove('wrong');
+                    correct++;
+                } else {
+                    input.classList.add('wrong');
+                    input.classList.remove('correct');
+                }
+            }
+            document.getElementById('game2-result').innerHTML = 
+                `<span class="${correct === 6 ? 'text-green-500' : 'text-yellow-500'} font-bold">${correct}/6 correct!</span>`;
+            if (correct === 6) createConfetti();
+        }
+
+        // Game 3: Speed Quiz
+        let game4Score = 0;
+        let timerInterval;
+        let timeLeft = 30;
+        const g4Questions = [
+            { q: 'What does "catchy" mean?', options: ['Easy to remember (music)', 'Boring', 'Very loud', 'Very quiet'], correct: 0 },
+            { q: 'What does "unwind" mean?', options: ['To wrap around', 'To relax', 'To open', 'To close'], correct: 1 },
+            { q: '"Couch potato" is...', options: ['An athlete', 'A cook', 'A lazy TV watcher', 'A gardener'], correct: 2 },
+            { q: 'What does "blaring" mean?', options: ['Quiet', 'Very loud', 'Soft', 'Slow'], correct: 1 },
+            { q: '"Soap opera" is...', options: ['A show about soap', 'A drama series', 'A comedy', 'A documentary'], correct: 1 },
+            { q: 'What does "addict" mean?', options: ['A doctor', 'A person who can\'t stop', 'A teacher', 'A scientist'], correct: 1 },
+        ];
+        let currentQ = 0;
+
+        function startGame4() {
+            game4Score = 0;
+            currentQ = 0;
+            timeLeft = 30;
+            document.getElementById('game4-score').textContent = '0';
+            document.getElementById('g4-start').style.display = 'none';
+            showG4Question();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                document.getElementById('timer-bar').style.width = (timeLeft / 30 * 100) + '%';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('g4-question').innerHTML = 
+                        `<p class="text-2xl text-center text-gray-700">⏰ Time's up! Score: ${game4Score}/${g4Questions.length}</p>`;
+                    document.getElementById('g4-start').style.display = 'inline-block';
+                    document.getElementById('g4-start').textContent = '🔄 Restart';
+                }
+            }, 1000);
+        }
+
+        function showG4Question() {
+            if (currentQ >= g4Questions.length) {
+                clearInterval(timerInterval);
+                document.getElementById('g4-question').innerHTML = 
+                    `<p class="text-2xl text-center text-gray-700">🎉 Done! Score: ${game4Score}/${g4Questions.length}</p>`;
+                document.getElementById('g4-start').style.display = 'inline-block';
+                document.getElementById('g4-start').textContent = '🔄 Restart';
+                if (game4Score >= 4) createConfetti();
+                return;
+            }
+            const q = g4Questions[currentQ];
+            document.getElementById('g4-q-text').textContent = q.q;
+            const optionsHtml = q.options.map((opt, i) => 
+                `<button class="quiz-option bg-white/70 p-6 rounded-xl border border-gray-200 text-xl font-bold shadow-sm text-gray-700" onclick="answerGame4(this, ${i === q.correct})">${opt}</button>`
+            ).join('');
+            document.getElementById('g4-options').innerHTML = optionsHtml;
+        }
+
+        function answerGame4(btn, isCorrect) {
+            if (btn.classList.contains('correct-answer') || btn.classList.contains('wrong-answer')) return;
+            if (isCorrect) {
+                btn.classList.add('correct-answer');
+                game4Score++;
+                document.getElementById('game4-score').textContent = game4Score;
+            } else {
+                btn.classList.add('wrong-answer');
+            }
+            setTimeout(() => {
+                currentQ++;
+                showG4Question();
+            }, 800);
+        }
+
+        // Game 4: Word Scramble
+        function moveNext(input) {
+            if (input.value.length === 1) {
+                const next = input.parentElement.querySelector(`[data-letter="${parseInt(input.dataset.letter) + 1}"]`);
+                if (next) next.focus();
+            }
+        }
+
+        function checkScramble(btn, answer) {
+            const container = btn.closest('.p-6');
+            const inputs = container.querySelectorAll('.fill-input');
+            let word = '';
+            inputs.forEach(inp => word += inp.value.toLowerCase());
+            
+            if (word === answer.toLowerCase()) {
+                inputs.forEach(inp => inp.classList.add('correct'));
+                btn.textContent = '✅';
+                btn.classList.remove('bg-purple-500', 'bg-blue-500', 'bg-green-500');
+                btn.classList.add('bg-green-500');
+            } else {
+                inputs.forEach(inp => inp.classList.add('wrong'));
+                btn.textContent = '❌';
+                setTimeout(() => {
+                    inputs.forEach(inp => {
+                        inp.classList.remove('wrong');
+                        inp.value = '';
+                    });
+                    btn.textContent = 'Check';
+                    inputs[0].focus();
+                }, 1500);
+            }
+        }
+
+        // Game 5: True or False
+        function checkTF(btn, isCorrect) {
+            if (btn.classList.contains('correct-answer') || btn.classList.contains('wrong-answer')) return;
+            const parent = btn.closest('.p-6');
+            const explanation = parent.querySelector('.tf-explanation');
+            
+            if (isCorrect) {
+                btn.classList.add('correct-answer');
+            } else {
+                btn.classList.add('wrong-answer');
+            }
+            if (explanation) explanation.style.display = 'block';
+        }
+
+        // Game 6: Categories
+        let g7Score = 0;
+        const correctCats = {
+            'soap operas': 'TV',
+            'reviews': 'cinema',
+            'stage': 'theatre',
+            'bestseller': 'books',
+            'channel': 'TV',
+            'box office': 'cinema',
+            'cast': 'theatre',
+            'plot': 'books'
+        };
+
+        function addToCat(cat, word) {
+            const catDiv = document.getElementById('cat-' + cat);
+            const itemsDiv = catDiv.querySelector('.space-y-3');
+            
+            if (correctCats[word] === cat) {
+                const span = document.createElement('span');
+                span.className = 'block px-4 py-3 bg-green-500/15 rounded-lg text-center font-bold border border-green-500/25 text-gray-700 text-xl';
+                span.textContent = '✅ ' + word;
+                itemsDiv.appendChild(span);
+                g7Score++;
+                document.getElementById('g7-score').textContent = g7Score;
+            } else {
+                const span = document.createElement('span');
+                span.className = 'block px-4 py-3 bg-red-500/15 rounded-lg text-center font-bold border border-red-500/25 text-gray-700 text-xl';
+                span.textContent = '❌ ' + word;
+                itemsDiv.appendChild(span);
+                setTimeout(() => span.remove(), 2000);
+            }
+            
+            if (g7Score === 8) createConfetti();
+        }
+
+        function resetGame7() {
+            g7Score = 0;
+            document.getElementById('g7-score').textContent = '0';
+            ['TV', 'cinema', 'theatre', 'books'].forEach(cat => {
+                document.getElementById('cat-' + cat).querySelector('.space-y-3').innerHTML = '';
+            });
+            location.reload();
+        }
+
+        // VPR check
+        function checkVPR(btn, answer) {
+            if (btn.classList.contains('correct-answer') || btn.classList.contains('wrong-answer')) return;
+            btn.classList.add('correct-answer');
+            createConfetti();
+        }
+
+        // Extra check
+        function checkExtra(btn, answer) {
+            const input = btn.previousElementSibling;
+            if (input.value.toLowerCase().trim() === answer.toLowerCase()) {
+                input.classList.add('correct');
+                btn.textContent = '✅';
+                btn.classList.remove('bg-pink-500', 'bg-red-500', 'bg-indigo-500');
+                btn.classList.add('bg-green-500');
+            } else {
+                input.classList.add('wrong');
+                btn.textContent = '❌';
+                setTimeout(() => {
+                    input.classList.remove('wrong');
+                    input.value = '';
+                    btn.textContent = 'OK';
+                    btn.classList.remove('bg-green-500');
+                    btn.classList.add('bg-pink-500');
+                }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
+
